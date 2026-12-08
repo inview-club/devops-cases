@@ -50,8 +50,8 @@ Docker images are convenient for building or deploying applications—but how ar
    - Transfer the `tar` file to the host operating system and mount it via `docker import`.
 
 ### Advanced
-1. After installing required packages, use `HashiCorp Packer`, which allows you to describe virtual machine image creation using HashiCorp Configuration Language (also used in Terraform)
-2. Instead of using `virt-install` use `HashiCorp Vagrant`, which allows you to describe virtual machine provisioning using Vagrantfile with HCL. In `Vagrant` you can map a `sharedfolder` if external storage is needed.
+1. After installing the required packages, use HashiCorp Packer to build a virtual machine image from an HCL template (`.pkr.hcl`).
+2. Use HashiCorp Vagrant to start and provision the virtual machine. Define its configuration in a `Vagrantfile` written in Ruby. If you need to share files between the host and guest, configure a synced folder in the `Vagrantfile`.
 3. The same as in normal version.
 
 ## Result
