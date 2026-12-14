@@ -1,0 +1,35 @@
+# Конфигурация ВМ Astra Linux SE 1.8 из Vagrant-бокса, собранного Packer (packer/astra18.box).
+# Поддерживает провайдер vagrant-qemu (macOS Apple Silicon, эмуляция x86_64 через TCG)
+# и libvirt (Linux x86_64 с KVM).
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "astra18"
+  config.vm.boot_timeout = 900
+
+  # Отключаем синхронизацию корня (там лежат крупные образы Packer) и оставляем выделенную папку обмена ./share
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+  config.vm.synced_folder "./share", "/srv/share", type: "rsync", create: true
+
+  # Провайдер QEMU (macOS / Apple Silicon)
+  config.vm.provider "qemu" do |qe|
+    qe.arch = "x86_64"
+    qe.machine = "pc"
+    qe.cpu = "max"
+    qe.smp = "2"
+    qe.memory = "2G"
+    qe.net_device = "virtio-net-pci"
+    qe.ssh_auto_correct = true
+    # vagrant-qemu по умолчанию добавляет -vga none, из-за чего Astra 1.8 может зависнуть на загрузке;
+    # -vga std решает проблему при сохранении headless-режима (-display none)
+    qe.extra_qemu_args = ["-accel", "tcg,thread=multi", "-vga", "std"]
+  end
+
+  # Провайдер libvirt (Linux с KVM)
+  config.vm.provider "libvirt" do |lv|
+    lv.memory = 2048
+    lv.cpus = 2
+  end
+
+  # Сборка chroot-окружения Astra Linux 1.8 через debootstrap и упаковка в tar
+  config.vm.provision "build-rootfs", type: "shell", path: "scripts/build-rootfs.sh", privileged: true
+end
