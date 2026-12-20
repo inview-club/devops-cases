@@ -1,0 +1,26 @@
+# ВМ Astra Linux 1.8 из бокса, собранного Packer (packer/astra18.box).
+# Провайдер vagrant-qemu: на Apple Silicon x86_64 эмулируется через QEMU (tcg).
+Vagrant.configure("2") do |config|
+  config.vm.box = "astra18"
+  config.vm.boot_timeout = 1800
+
+  # Общие папки не нужны: скрипт провижининга Vagrant сам копирует в ВМ,
+  # а готовый tar забирается через vagrant ssh (см. README)
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  config.vm.provider "qemu" do |qe|
+    qe.arch = "x86_64"
+    qe.machine = "pc"
+    qe.cpu = "max"
+    qe.smp = "4"
+    qe.memory = "4G"
+    qe.net_device = "virtio-net-pci"
+    qe.ssh_auto_correct = true
+    # vagrant-qemu запускает VM с -vga none, а Astra без видеоадаптера не догружается.
+    # Последний -vga побеждает; окна при этом нет (-display none)
+    qe.extra_qemu_args = ["-accel", "tcg,thread=multi", "-vga", "std"]
+  end
+
+  # debootstrap + tar внутри ВМ: результат /home/vagrant/astra-rootfs.tar
+  config.vm.provision "rootfs", type: "shell", path: "scripts/build-rootfs.sh", privileged: true
+end
