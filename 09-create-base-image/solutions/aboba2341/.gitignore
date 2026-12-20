@@ -1,0 +1,8 @@
+packer/images/
+packer/output-*/
+packer/packer_cache/
+*.box
+*.qcow2
+*.tar
+.vagrant/
+share/
